@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { useTRPC } from "@/utils/trpc";
+import { KanbanBoard } from "@/components/kanban";
 
 export const Route = createFileRoute("/_auth/dashboard")({
   component: RouteComponent,
@@ -10,14 +9,5 @@ export const Route = createFileRoute("/_auth/dashboard")({
 function RouteComponent() {
   const { session } = Route.useRouteContext();
 
-  const trpc = useTRPC();
-  const privateData = useQuery(trpc.privateData.queryOptions());
-
-  return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome {session?.user.name}</p>
-      <p>API: {privateData.data?.message}</p>
-    </div>
-  );
+  return <KanbanBoard userName={session?.user.name} />;
 }

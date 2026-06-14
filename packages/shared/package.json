@@ -1,0 +1,24 @@
+{
+  "name": "@bttr-saas/shared",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    },
+    "./kanban": {
+      "default": "./src/kanban/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "bun test src",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@bttr-saas/config": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "^3.2.4"
+  }
+}

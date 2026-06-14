@@ -14,9 +14,11 @@
     "@bttr-saas/auth": "workspace:*",
     "@bttr-saas/db": "workspace:*",
     "@bttr-saas/env": "workspace:*",
+    "@bttr-saas/shared": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "dotenv": "catalog:",
+    "drizzle-orm": "^0.45.1",
     "zod": "catalog:"
   },
   "devDependencies": {

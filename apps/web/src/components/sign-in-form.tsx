@@ -1,20 +1,20 @@
 import { Button } from "@bttr-saas/ui/components/button";
-import { Input } from "@bttr-saas/ui/components/input";
-import { Label } from "@bttr-saas/ui/components/label";
 import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
 
 import Loader from "./loader";
+import {
+  AuthFieldLabel,
+  AuthFormField,
+  AuthFormFooter,
+  AuthFormShell,
+} from "./auth/auth-form-primitives";
+import { useAuthNavigation } from "./auth/use-auth-form";
 
 export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) {
-  const navigate = useNavigate({
-    from: "/",
-  });
-  const { isPending } = authClient.useSession();
+  const { isPending, handleAuthError, handleAuthSuccess } = useAuthNavigation();
 
   const form = useForm({
     defaultValues: {
@@ -28,15 +28,8 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
           password: value.password,
         },
         {
-          onSuccess: () => {
-            navigate({
-              to: "/dashboard",
-            });
-            toast.success("Sign in successful");
-          },
-          onError: (error) => {
-            toast.error(error.error.message || error.error.statusText);
-          },
+          onSuccess: () => handleAuthSuccess("Sign in successful"),
+          onError: handleAuthError,
         },
       );
     },
@@ -53,83 +46,75 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
   }
 
   return (
-    <div className="mx-auto w-full mt-10 max-w-md p-6">
-      <h1 className="mb-6 text-center text-3xl font-bold">Welcome Back</h1>
-
+    <AuthFormShell
+      title="Log in"
+      description="Enter your email and password to access your account"
+      footer={
+        <AuthFormFooter
+          prompt="Don't have an account?"
+          actionLabel="Sign up"
+          onAction={onSwitchToSignUp}
+        />
+      }
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="space-y-4"
+        className="space-y-5"
       >
-        <div>
-          <form.Field name="email">
-            {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Email</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="email"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
-            )}
-          </form.Field>
-        </div>
+        <form.Field name="email">
+          {(field) => (
+            <AuthFormField
+              name={field.name}
+              label={<AuthFieldLabel htmlFor={field.name}>Email</AuthFieldLabel>}
+              type="email"
+              placeholder="you@company.com"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={field.handleChange}
+              errors={field.state.meta.errors}
+            />
+          )}
+        </form.Field>
 
-        <div>
-          <form.Field name="password">
-            {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Password</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="password"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
-            )}
-          </form.Field>
-        </div>
+        <form.Field name="password">
+          {(field) => (
+            <AuthFormField
+              name={field.name}
+              label={
+                <div className="flex justify-between items-center">
+                  <AuthFieldLabel htmlFor={field.name}>Password</AuthFieldLabel>
+                  <a href="#" className="text-xs text-gray-500 hover:text-[#111] transition-colors">
+                    Forgot password?
+                  </a>
+                </div>
+              }
+              type="password"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={field.handleChange}
+              errors={field.state.meta.errors}
+            />
+          )}
+        </form.Field>
 
         <form.Subscribe
           selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
         >
           {({ canSubmit, isSubmitting }) => (
-            <Button type="submit" className="w-full" disabled={!canSubmit || isSubmitting}>
-              {isSubmitting ? "Submitting..." : "Sign In"}
+            <Button
+              type="submit"
+              className="w-full h-11 bg-[#111] text-white hover:bg-black rounded-[6px] text-sm font-medium mt-6 transition-colors"
+              disabled={!canSubmit || isSubmitting}
+            >
+              {isSubmitting ? "Signing in..." : "Sign in"}
             </Button>
           )}
         </form.Subscribe>
       </form>
-
-      <div className="mt-4 text-center">
-        <Button
-          variant="link"
-          onClick={onSwitchToSignUp}
-          className="text-indigo-600 hover:text-indigo-800"
-        >
-          Need an account? Sign Up
-        </Button>
-      </div>
-    </div>
+    </AuthFormShell>
   );
 }
