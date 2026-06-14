@@ -1,0 +1,3 @@
+{
+  "extends": "@bttr-saas/config/tsconfig.base.json"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@bttr-saas/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@bttr-saas/db": "workspace:*",
+    "@bttr-saas/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@bttr-saas/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
